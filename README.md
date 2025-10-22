@@ -25,7 +25,7 @@
 
 ```bash
 # Клонирование репозитория
-git clone <repo>
+git clone https://github.com/alfa-bank-x-x5-tech/ai-agent-cookbook
 cd ai-agent-cookbook
 
 # Копирование конфигурации
