@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: cookbook-qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    environment:
+      - QDRANT__SERVICE__HTTP_PORT=6333
+      - QDRANT__SERVICE__GRPC_PORT=6334
+    networks:
+      - cookbook-network
+
+  app:
+    build: .
+    container_name: cookbook-chatbot
+    ports:
+      - "8000:8000"
+    environment:
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - DEBUG=false
+    depends_on:
+      - qdrant
+    volumes:
+      - ./data:/app/data
+    networks:
+      - cookbook-network
+    command: >
+      sh -c "
+        echo 'Waiting for Qdrant to be ready...' &&
+        sleep 10 &&
+        echo 'Starting application...' &&
+        python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+      "
+
+  indexer:
+    build: .
+    container_name: cookbook-indexer
+    environment:
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+    depends_on:
+      - qdrant
+    volumes:
+      - ./data:/app/data
+    networks:
+      - cookbook-network
+    command: >
+      sh -c "
+        echo 'Indexing documents...' &&
+        python scripts/index_documents.py
+      "
+    profiles:
+      - indexing
+
+volumes:
+  qdrant_data:
+
+networks:
+  cookbook-network:
+    driver: bridge
