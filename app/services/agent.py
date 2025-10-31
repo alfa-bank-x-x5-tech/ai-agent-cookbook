@@ -1,9 +1,11 @@
 """LangGraph agent for chat bot."""
 
+import asyncio
+from collections.abc import AsyncGenerator
 from typing import Annotated, Any, TypedDict
 
 from langchain_core.messages import BaseMessage, HumanMessage
-from langgraph.graph import END, StateGraph
+from langgraph.graph import StateGraph
 from langgraph.graph.message import add_messages
 
 from app.config import settings
@@ -64,15 +66,15 @@ class ChatAgent:
         # Add edges
         workflow.set_entry_point("retrieve")
         workflow.add_edge("retrieve", "generate")
-        workflow.add_conditional_edges(
-            "generate",
-            self._should_reflect,
-            {
-                "reflect": "reflect",
-                "end": END,
-            }
-        )
-        workflow.add_edge("reflect", "generate")
+        # workflow.add_conditional_edges(
+        #     "generate",
+        #     self._should_reflect,
+        #     {
+        #         "reflect": "reflect",
+        #         "end": END,
+        #     }
+        # )
+        # workflow.add_edge("reflect", "generate")
 
         return workflow.compile()
 
@@ -233,5 +235,65 @@ class ChatAgent:
         return {
             "response": last_message.content,
             "sources": final_state.get("sources", []),
+            "conversation_history": final_state["messages"],
+        }
+
+    async def chat_stream(
+        self,
+        message: str,
+        conversation_history: list[BaseMessage] | None = None,
+    ) -> AsyncGenerator[dict[str, Any], None]:
+        """Process a chat message with streaming response."""
+        if not self._graph:
+            await self._initialize()
+
+        # Prepare initial state
+        messages = conversation_history or []
+        if self._llm_service:
+            messages.append(self._llm_service.create_human_message(message))
+
+        initial_state = AgentState(
+            messages=messages,
+            context="",
+            sources=[],
+            iteration=0,
+        )
+
+        # Run the graph with streaming
+        if not self._graph:
+            raise RuntimeError("Agent graph not initialized")
+
+        # For now, we'll simulate streaming by chunking the response
+        # In a real implementation, you'd stream from the LLM directly
+        final_state = await self._graph.ainvoke(initial_state)
+
+        # Extract response
+        last_message = final_state["messages"][-1]
+        response_text = last_message.content
+
+        # Stream the response in chunks
+        chunk_size = 20  # Characters per chunk
+        for i in range(0, len(response_text), chunk_size):
+            chunk = response_text[i:i + chunk_size]
+            yield {
+                "type": "content",
+                "content": chunk,
+            }
+            # Small delay to simulate streaming
+            await asyncio.sleep(0.05)
+
+        # Send sources
+        sources = final_state.get("sources", [])
+        if sources:
+            yield {
+                "type": "sources",
+                "sources": sources,
+            }
+
+        # Send completion
+        yield {
+            "type": "done",
+            "response": response_text,
+            "sources": sources,
             "conversation_history": final_state["messages"],
         }

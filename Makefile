@@ -1,4 +1,4 @@
-.PHONY: help install dev test lint format clean build up down logs index
+.PHONY: help install dev test lint format clean build up down logs index frontend
 
 help: ## Show this help message
 	@echo 'Usage: make [target]'
@@ -47,3 +47,9 @@ index: ## Index documents
 start: build up index ## Build, start services and index documents
 
 restart: down up ## Restart services
+
+frontend: ## Start frontend server locally
+	cd front && python server.py
+
+frontend-docker: ## Start frontend in Docker
+	docker-compose up frontend -d

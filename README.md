@@ -2,12 +2,17 @@
 
 Чат-бот для работы с кукбуком по ИИ-агентам от Альфа Банк и X5 Tech.
 
+> 📖 **[Быстрый старт](QUICK_START.md)** - запуск одной командой
+> 🚀 **[Стриминг](STREAMING.md)** - потоковые ответы в реальном времени
+
 ## Возможности
 
 - Поиск информации в кукбуке по ИИ-агентам
 - Ответы на вопросы о методологии, архитектуре и практиках
 - Векторный поиск с использованием Qdrant
 - LangGraph для управления диалогом
+- **Стриминг ответов** для быстрого отображения
+- Современный веб-интерфейс с анимациями
 
 ## Технологии
 
@@ -43,9 +48,33 @@ docker-compose up --build -d
 
 ### 3. Доступ к приложению
 
-- **Веб-интерфейс**: http://localhost:8000
+- **Backend API**: http://localhost:8000
 - **API документация**: http://localhost:8000/docs
 - **Qdrant UI**: http://localhost:6333/dashboard
+- **Фронтенд**: http://localhost:3000
+
+### 4. Запуск фронтенда
+
+#### Вариант 1: В Docker (рекомендуется)
+```bash
+# Запустить фронтенд в Docker
+make frontend-docker
+
+# Или напрямую
+docker-compose up frontend -d
+```
+
+#### Вариант 2: Локально
+```bash
+# Перейти в папку фронтенда
+cd front
+
+# Запустить фронтенд сервер
+python server.py
+
+# Или использовать Makefile
+make frontend
+```
 
 ### 4. Альтернативный запуск (без Docker)
 
@@ -66,7 +95,7 @@ python -m uvicorn app.main:app --reload
 ## Структура проекта
 
 ```
-├── app/
+├── app/                     # Backend приложение
 │   ├── __init__.py
 │   ├── main.py              # FastAPI приложение
 │   ├── config.py            # Конфигурация
@@ -82,8 +111,17 @@ python -m uvicorn app.main:app --reload
 │   └── api/                 # API роуты
 │       ├── __init__.py
 │       └── chat.py          # Чат эндпоинты
+├── front/                   # Frontend
+│   ├── css/                 # Стили
+│   │   └── style.css        # Основные стили
+│   ├── js/                  # JavaScript
+│   │   └── script.js        # Логика чата
+│   ├── index.html           # Главная страница
+│   ├── server.py            # HTTP сервер
+│   ├── package.json         # Конфигурация фронтенда
+│   ├── Makefile            # Команды для фронтенда
+│   └── README.md           # Документация фронтенда
 ├── prompts/                 # Промпты в Markdown
-│   ├── README.md
 │   ├── system_prompt.md     # Системный промпт
 │   └── reflection_prompt.md # Промпт рефлексии
 ├── data/                    # Данные для индексации
