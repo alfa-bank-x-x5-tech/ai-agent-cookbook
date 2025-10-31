@@ -44,7 +44,6 @@ env/
 docker-compose.override.yml
 
 # Data
-data/*
 !data/.gitkeep
 
 # Logs
