@@ -49,6 +49,7 @@ class Settings(AppSettings):
     embedding_base_url: str = "https://airun.dmp.x5.ru/x5-airun-multilingual-e5-large-instruct/v1/"
     embedding_api_key: str | None = None
     embedding_model: str = "x5-airun-multilingual-e5-large-instruct"
+    embedding_size: int = 1024
 
     # Qdrant settings
     qdrant_host: str = "localhost"

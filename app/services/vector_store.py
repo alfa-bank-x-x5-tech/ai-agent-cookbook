@@ -60,7 +60,7 @@ class VectorStore:
             self._client.create_collection(
                 collection_name=self._collection_name,
                 vectors_config=VectorParams(
-                    size=1024,  # Default embedding size
+                    size=settings.embedding_size,  # Default embedding size
                     distance=Distance.COSINE
                 )
             )
